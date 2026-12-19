@@ -48,7 +48,7 @@ Make sure you have Python 3.8+ installed on your system.
 ### 1. Install Dependencies
 ```bash
 # Clone the repository
-git clone https://github.com/gurpreetsingh5523-source/Nam-toon-studio.git
+git clone https://github.com/sevabots/Nam-toon-studio.git
 cd Nam-toon-studio
 
 # Create virtual environment and install packages
