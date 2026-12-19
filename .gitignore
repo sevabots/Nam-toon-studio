@@ -31,3 +31,6 @@ realistic_engine/depth/
 realistic_engine/clips/
 realistic_engine/out/
 movies/
+
+# Reel factory output
+reels_out/

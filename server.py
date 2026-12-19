@@ -21,6 +21,7 @@ app.mount("/audio", StaticFiles(directory=os.path.join(BASE_DIR, "audio")), name
 
 from typing import List
 import json
+from shot_planner import plan_shots
 
 class StoryRequest(BaseModel):
     story: str
@@ -48,11 +49,21 @@ class TimelineRequest(BaseModel):
     subtitles: bool = True
     color_grading: str = "Standard"
     keyframes: dict = {}
+    shotPlan: List[dict] = []
 
 class ScriptGenerateRequest(BaseModel):
     prompt: str = ""
     theme: str = "Friendship"
     model: str = "Offline Templates"
+
+class ShotPlanRequest(BaseModel):
+    narration: str
+
+@app.post("/api/shot_plan")
+async def create_shot_plan(req: ShotPlanRequest):
+    if not req.narration.strip():
+        raise HTTPException(status_code=400, detail="Enter narration before creating a shot plan.")
+    return {"status": "success", "shots": plan_shots(req.narration)}
 
 @app.get("/")
 def read_root():
@@ -65,6 +76,10 @@ def read_css():
 @app.get("/app.js")
 def read_js():
     return FileResponse(os.path.join(BASE_DIR, "app.js"))
+
+@app.get("/shot_planner_ui.js")
+def read_shot_planner_ui_js():
+    return FileResponse(os.path.join(BASE_DIR, "shot_planner_ui.js"))
 
 @app.get("/manifest.json")
 def read_manifest():
@@ -186,6 +201,7 @@ async def process_timeline(request: TimelineRequest):
             "subtitles": request.subtitles,
             "color_grading": request.color_grading,
             "keyframes": request.keyframes,
+            "shotPlan": request.shotPlan,
             "scenes": [
                 {
                     "scene_id": "timeline_scene",

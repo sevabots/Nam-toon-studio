@@ -23,6 +23,9 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
+This installs the FastAPI upload prerequisite `python-multipart`, needed by the
+studio's recording, character, background, and block-image upload routes.
+
 3) Run the master builder script
 
 ```bash

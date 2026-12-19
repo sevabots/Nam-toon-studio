@@ -124,6 +124,14 @@
 
                         <h2 style="font-size: 1rem; margin-top: 10px;">🧠 Storyboard & Dialogue Inputs</h2>
                         <textarea id="story-input" rows="4" placeholder="Enter script or dialog lines..."></textarea>
+                        <div class="shot-planner">
+                            <div class="shot-planner-heading">
+                                <strong>Shot plan</strong>
+                                <button id="create-shot-plan" type="button" class="action-btn secondary-btn" style="width:auto; padding:6px 10px;">Create from narration</button>
+                            </div>
+                            <p id="shot-plan-status" class="shot-plan-status">Split narration into editable visual beats. Planning runs locally.</p>
+                            <div id="shot-plan-grid" class="shot-plan-grid"></div>
+                        </div>
                     </div>
 
                     <div>
@@ -313,6 +321,7 @@
         </aside>
     </div>
 
-    <script src="app.js"></script> 
+    <script src="shot_planner_ui.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>

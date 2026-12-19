@@ -9,6 +9,79 @@ document.addEventListener('DOMContentLoaded', () => {
     const processButton = document.getElementById('process-story');
     const consoleBox = document.getElementById('console-box');
     const consoleLogs = document.getElementById('console-logs');
+    const createShotPlanBtn = document.getElementById('create-shot-plan');
+    const shotPlanGrid = document.getElementById('shot-plan-grid');
+    const shotPlanStatus = document.getElementById('shot-plan-status');
+    let shotPlan = [];
+
+    function renderShotPlan() {
+        if (!shotPlanGrid) return;
+        shotPlanGrid.replaceChildren();
+        shotPlan.forEach((shot, index) => {
+            const card = document.createElement('article');
+            card.className = 'shot-card';
+            const heading = document.createElement('div');
+            heading.className = 'shot-card-heading';
+            heading.textContent = 'Shot ' + (index + 1) + ' · ' + shot.duration_s + 's';
+            card.appendChild(heading);
+            const span = document.createElement('p');
+            span.className = 'shot-span';
+            span.textContent = shot.narration_span.text;
+            card.appendChild(span);
+            const framing = document.createElement('select');
+            framing.setAttribute('aria-label', 'Shot ' + (index + 1) + ' framing');
+            ['wide shot', 'medium shot', 'close-up', 'over-the-shoulder'].forEach(optionText => {
+                const option = document.createElement('option');
+                option.value = optionText;
+                option.textContent = optionText;
+                option.selected = shot.framing === optionText;
+                framing.appendChild(option);
+            });
+            framing.addEventListener('change', () => {
+                ShotPlannerUI.updateShotFraming(shot, framing.value, prompt);
+            });
+            card.appendChild(framing);
+            const prompt = document.createElement('textarea');
+            prompt.rows = 2;
+            prompt.value = shot.keyframe_prompt;
+            prompt.setAttribute('aria-label', 'Shot ' + (index + 1) + ' visual prompt');
+            prompt.addEventListener('input', () => { shot.keyframe_prompt = prompt.value; });
+            card.appendChild(prompt);
+            const action = document.createElement('input');
+            action.value = shot.action;
+            action.setAttribute('aria-label', 'Shot ' + (index + 1) + ' action');
+            action.addEventListener('input', () => { shot.action = action.value; });
+            card.appendChild(action);
+            shotPlanGrid.appendChild(card);
+        });
+    }
+
+    if (createShotPlanBtn) createShotPlanBtn.addEventListener('click', async () => {
+        const narration = storyInput.value.trim();
+        if (!narration) {
+            shotPlanStatus.textContent = 'Add narration above, then create a shot plan.';
+            return;
+        }
+        createShotPlanBtn.disabled = true;
+        shotPlanStatus.textContent = 'Creating shot plan…';
+        try {
+            const response = await fetch('/api/shot_plan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ narration })
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.detail || 'Could not create the shot plan.');
+            shotPlan = data.shots;
+            renderShotPlan();
+            const total = shotPlan.reduce((sum, shot) => sum + shot.duration_s, 0);
+            shotPlanStatus.textContent = shotPlan.length + ' shots · estimated ' + total.toFixed(1) + ' seconds. Edit framing, prompt, and action below.';
+        } catch (error) {
+            shotPlanStatus.textContent = error.message;
+        } finally {
+            createShotPlanBtn.disabled = false;
+        }
+    });
 
     // Preset & Preview Monitors
     const backgroundPromptInput = document.getElementById('background-prompt-input');
@@ -1163,7 +1236,7 @@ document.addEventListener('DOMContentLoaded', () => {
             consoleLogs.textContent = "🚀 Compiling video using dynamic track compositions...\n";
 
             try {
-                const payload = {
+                const payload = ShotPlannerUI.includeShotPlan({
                     timeline: timelineData.map(b => ({
                         character: b.character,
                         text: b.text,
@@ -1181,7 +1254,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     subtitles: aiSubtitleGeneration ? aiSubtitleGeneration.checked : true,
                     color_grading: aiColorGrading ? aiColorGrading.value : "Standard",
                     keyframes: trackKeyframes
-                };
+                }, shotPlan);
 
                 const res = await fetch('/api/process_timeline', {
                     method: 'POST',

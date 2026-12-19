@@ -45,6 +45,43 @@ body {
     overflow-x: hidden;
 }
 
+.shot-planner {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.025);
+}
+.shot-planner-heading, .shot-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.shot-plan-status { color: var(--text-secondary); font-size: 0.76rem; }
+.shot-plan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.shot-card {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    background: rgba(0,0,0,0.22);
+}
+.shot-card-heading { color: var(--accent-gold); font-size: 0.82rem; }
+.shot-span { margin: 0; color: var(--text-secondary); font-size: 0.76rem; line-height: 1.45; }
+.shot-card input, .shot-card select, .shot-card textarea {
+    width: 100%;
+    color: var(--text-primary);
+    background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 5px;
+    padding: 7px;
+    font: inherit;
+    font-size: 0.76rem;
+}
+
 #studio-app {
     display: flex;
     max-width: 1600px;
